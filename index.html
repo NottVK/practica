@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Para ti 🌸</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+JP:wght@300;400&display=swap');
+
+  :root {
+    --pink-light: #ffd6e4;
+    --pink-mid: #ffb3cc;
+    --pink-deep: #e8829a;
+    --cherry: #d4506e;
+    --cream: #fff8f0;
+    --warm-white: #fff5eb;
+    --night: #1a0e1a;
+    --night-mid: #2a1525;
+    --night-soft: #3d1f35;
+    --glow: rgba(255, 180, 200, 0.3);
+    --gold: #f5c895;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #0d0810;
+    font-family: 'Crimson Pro', serif;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #main-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: block;
+  }
+
+  /* ── OVERLAY UI ── */
+  #ui-layer {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* Dialog box */
+  #dialog-box {
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(88%, 520px);
+    background: linear-gradient(135deg, rgba(255,240,248,0.92) 0%, rgba(255,255,255,0.88) 100%);
+    border: 1.5px solid rgba(232,130,154,0.5);
+    border-radius: 16px;
+    padding: clamp(14px,3vw,22px) clamp(18px,4vw,30px);
+    box-shadow: 0 8px 40px rgba(212,80,110,0.2), 0 0 0 1px rgba(255,255,255,0.6) inset;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    pointer-events: none;
+    backdrop-filter: blur(8px);
+  }
+  #dialog-box.visible { opacity: 1; }
+  #dialog-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(11px,2vw,14px);
+    color: var(--cherry);
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+    font-style: italic;
+  }
+  #dialog-text {
+    font-family: 'Crimson Pro', serif;
+    font-size: clamp(15px,3vw,20px);
+    color: #3d1428;
+    line-height: 1.6;
+    font-weight: 400;
+  }
+  #dialog-prompt {
+    text-align: right;
+    margin-top: 8px;
+    font-size: clamp(10px,1.8vw,13px);
+    color: rgba(212,80,110,0.6);
+    animation: blink 1.4s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  /* Typewriter overlay */
+  #typewriter-overlay {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    opacity: 0;
+    transition: opacity 1s ease;
+    width: 90%;
+  }
+  #typewriter-overlay.visible { opacity: 1; }
+  #typewriter-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px,4.5vw,38px);
+    color: var(--cream);
+    line-height: 1.7;
+    text-shadow: 0 0 30px rgba(255,180,200,0.8), 0 2px 8px rgba(0,0,0,0.4);
+    font-style: italic;
+    letter-spacing: 0.03em;
+  }
+
+  /* Final scene */
+  #final-scene {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    pointer-events: none;
+    padding: 20px;
+  }
+  #final-scene.visible { opacity: 1; pointer-events: all; }
+
+  .letter-card {
+    background: linear-gradient(135deg, rgba(255,248,245,0.94) 0%, rgba(255,230,240,0.90) 100%);
+    border: 1.5px solid rgba(232,130,154,0.4);
+    border-radius: 20px;
+    padding: clamp(20px,4vw,40px);
+    width: min(95%, 560px);
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 80px rgba(212,80,110,0.25), 0 0 0 1px rgba(255,255,255,0.8) inset;
+    backdrop-filter: blur(12px);
+    text-align: center;
+  }
+  .letter-deco {
+    font-size: clamp(22px,5vw,36px);
+    margin-bottom: 12px;
+    animation: floatDeco 3s ease-in-out infinite;
+  }
+  @keyframes floatDeco { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+
+  .letter-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px,4vw,32px);
+    color: var(--cherry);
+    font-style: italic;
+    margin-bottom: 16px;
+    letter-spacing: 0.05em;
+  }
+  .letter-divider {
+    width: 60px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--pink-deep), transparent);
+    margin: 0 auto 20px;
+  }
+
+  #love-message-display {
+    width: 100%;
+    background: rgba(255,255,255,0.6);
+    border: 1px solid rgba(232,130,154,0.3);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: 'Crimson Pro', serif;
+    font-size: clamp(13px,2.5vw,17px);
+    color: #3d1428;
+    line-height: 1.8;
+    text-align: left;
+    white-space: pre-wrap;
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+
+  .final-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .btn {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(13px,2.5vw,16px);
+    padding: 10px 24px;
+    border-radius: 50px;
+    border: 1.5px solid var(--cherry);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    pointer-events: all;
+    letter-spacing: 0.04em;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--cherry), var(--pink-deep));
+    color: white;
+    box-shadow: 0 4px 20px rgba(212,80,110,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(212,80,110,0.5); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--cherry);
+  }
+  .btn-secondary:hover { background: rgba(212,80,110,0.08); transform: translateY(-2px); }
+
+  /* Click hint */
+  #click-hint {
+    position: absolute;
+    bottom: 3%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: clamp(11px,2vw,14px);
+    color: rgba(255,200,220,0.6);
+    opacity: 0;
+    transition: opacity 0.8s;
+    pointer-events: none;
+    text-align: center;
+  }
+  #click-hint.visible { opacity: 1; }
+
+  /* Transition flash */
+  #flash {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: var(--cream);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  /* Scrollbar styling */
+  .letter-card::-webkit-scrollbar { width: 4px; }
+  .letter-card::-webkit-scrollbar-track { background: transparent; }
+  .letter-card::-webkit-scrollbar-thumb { background: rgba(232,130,154,0.4); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<canvas id="main-canvas"></canvas>
+
+<div id="ui-layer">
+  <div id="typewriter-overlay">
+    <div id="typewriter-text"></div>
+  </div>
+
+  <div id="dialog-box">
+    <div id="dialog-name">✿ huroncito blanco Nott</div>
+    <div id="dialog-text"></div>
+    <div id="dialog-prompt">toca para continuar ▾</div>
+  </div>
+
+  <div id="final-scene">
+    <div class="letter-card">
+      <div class="letter-deco">🌸</div>
+      <div class="letter-title">Para ti, con todo mi amor</div>
+      <div class="letter-divider"></div>
+      <div id="love-message-display"></div>
+      <div class="final-buttons">
+        <button class="btn btn-secondary" onclick="replayExp()">Volver a vivir ↺</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="click-hint">toca la pantalla para continuar ✿</div>
+</div>
+
+<div id="flash"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  ROMANTIC EXPERIENCE — Canvas-based visual novel
+// ═══════════════════════════════════════════════════════
+
+const canvas = document.getElementById('main-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, DPR;
+
+function resize() {
+  DPR = window.devicePixelRatio || 1;
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.scale(DPR, DPR);
+}
+resize();
+window.addEventListener('resize', () => { resize(); });
+
+// ── STATE ──
+let scene = 0; // 0=intro 1=forest 2=ferrets 3=room 4=final
+let sceneTime = 0;
+let globalTime = 0;
+let fadeIn = 0;
+let clickReady = false;
+let dialogStep = 0;
+let typewriterLines = [];
+let typewriterIdx = 0;
+let typewriterChar = 0;
+let typewriterTimer = 0;
+let typewriterDone = false;
+let twFadeOut = 0;
+
+// ── PETALS ──
+class Petal {
+  constructor(fast) {
+    this.reset(true, fast);
+  }
+  reset(init, fast) {
+    this.x = Math.random() * W;
+    this.y = init ? Math.random() * H * 1.2 - H * 0.2 : -20;
+    this.size = 3 + Math.random() * 6;
+    this.speed = (fast ? 0.4 : 0.2) + Math.random() * 0.5;
+    this.drift = (Math.random() - 0.5) * 0.4;
+    this.rot = Math.random() * Math.PI * 2;
+    this.rotSpeed = (Math.random() - 0.5) * 0.03;
+    this.alpha = 0.4 + Math.random() * 0.5;
+    this.swing = Math.random() * Math.PI * 2;
+    this.swingSpeed = 0.01 + Math.random() * 0.02;
+    this.layer = Math.random();
+  }
+  update() {
+    this.swing += this.swingSpeed;
+    this.x += this.drift + Math.sin(this.swing) * 0.6;
+    this.y += this.speed;
+    this.rot += this.rotSpeed;
+    if (this.y > H + 30) this.reset(false);
+  }
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rot);
+    ctx.globalAlpha = this.alpha * (0.5 + this.layer * 0.5);
+    const g = ctx.createRadialGradient(0,0,0,0,0,this.size);
+    g.addColorStop(0, '#ffcce0');
+    g.addColorStop(0.6, '#ffaac5');
+    g.addColorStop(1, 'rgba(255,160,190,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, this.size, this.size * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+const petals = Array.from({length: 80}, () => new Petal(true));
+
+// ── FIREFLIES / PARTICLES ──
+class Firefly {
+  constructor() { this.reset(true); }
+  reset(init) {
+    this.x = Math.random() * W;
+    this.y = init ? Math.random() * H : H * 0.2 + Math.random() * H * 0.6;
+    this.r = 1.5 + Math.random() * 2.5;
+    this.phase = Math.random() * Math.PI * 2;
+    this.speed = 0.003 + Math.random() * 0.005;
+    this.dx = (Math.random() - 0.5) * 0.3;
+    this.dy = (Math.random() - 0.5) * 0.15;
+    this.alpha = 0;
+  }
+  update() {
+    this.phase += this.speed;
+    this.x += this.dx;
+    this.y += this.dy;
+    this.alpha = (Math.sin(this.phase) * 0.5 + 0.5) * 0.8;
+    if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset(false);
+  }
+  draw(ctx) {
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+    const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.r * 4);
+    g.addColorStop(0, '#ffe8c0');
+    g.addColorStop(0.4, '#ffd0a0');
+    g.addColorStop(1, 'rgba(255,200,150,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r * 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+const fireflies = Array.from({length: 18}, () => new Firefly());
+
+// ── HEART PARTICLES ──
+class Heart {
+  constructor(x, y) {
+    this.x = x; this.y = y;
+    this.vx = (Math.random()-0.5)*2;
+    this.vy = -(1 + Math.random()*2);
+    this.life = 1;
+    this.size = 6 + Math.random()*8;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vy += 0.03;
+    this.life -= 0.018;
+  }
+  draw(ctx) {
+    if (this.life <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = this.life * 0.9;
+    ctx.fillStyle = `hsl(${340 + Math.random()*20}, 80%, 65%)`;
+    drawPixelHeart(ctx, this.x, this.y, this.size);
+    ctx.restore();
+  }
+}
+let hearts = [];
+
+function drawPixelHeart(ctx, x, y, s) {
+  const p = s / 8;
+  ctx.save();
+  ctx.translate(x - s/2, y - s/2);
+  const map = [
+    [0,1,1,0,0,1,1,0],
+    [1,1,1,1,1,1,1,1],
+    [1,1,1,1,1,1,1,1],
+    [1,1,1,1,1,1,1,1],
+    [0,1,1,1,1,1,1,0],
+    [0,0,1,1,1,1,0,0],
+    [0,0,0,1,1,0,0,0],
+    [0,0,0,0,0,0,0,0],
+  ];
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+      if (map[row][col]) {
+        ctx.fillRect(col*p, row*p, p, p);
+      }
+    }
+  }
+  ctx.restore();
+}
+
+// ═══════════════════════════════════════════
+// DRAWING FUNCTIONS
+// ═══════════════════════════════════════════
+
+function drawSky(t) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  if (scene < 3) {
+    // Forest night sky
+    g.addColorStop(0, '#0d0418');
+    g.addColorStop(0.4, '#1a0b28');
+    g.addColorStop(0.7, '#2d0f30');
+    g.addColorStop(1, '#3d1535');
+  } else {
+    // Room scene — warmer
+    g.addColorStop(0, '#1a0a1a');
+    g.addColorStop(0.5, '#2a0f22');
+    g.addColorStop(1, '#1a0a1a');
+  }
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function drawStars(t) {
+  for (let i = 0; i < 60; i++) {
+    const sx = ((i * 137.5 + 50) % W);
+    const sy = ((i * 91.3 + 20) % (H * 0.65));
+    const twinkle = Math.sin(t * 0.001 * (1 + i * 0.1) + i) * 0.4 + 0.6;
+    ctx.globalAlpha = twinkle * 0.7;
+    ctx.fillStyle = '#fff8e0';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 0.8 + (i%3)*0.4, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawMoon(t) {
+  const mx = W * 0.82;
+  const my = H * 0.12;
+  const r = Math.min(W, H) * 0.055;
+  // glow
+  const g = ctx.createRadialGradient(mx, my, r*0.5, mx, my, r*3);
+  g.addColorStop(0, 'rgba(255,240,200,0.25)');
+  g.addColorStop(1, 'rgba(255,200,150,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(mx, my, r*3, 0, Math.PI*2);
+  ctx.fill();
+  // moon body
+  ctx.fillStyle = '#fff5d6';
+  ctx.beginPath();
+  ctx.arc(mx, my, r, 0, Math.PI*2);
+  ctx.fill();
+  // crescent shadow
+  ctx.fillStyle = 'rgba(200,150,100,0.15)';
+  ctx.beginPath();
+  ctx.arc(mx + r*0.25, my - r*0.05, r*0.75, 0, Math.PI*2);
+  ctx.fill();
+}
+
+// Pixel art trees
+function drawPixelTree(x, y, scale, alpha, hue) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  const ps = 4;
+  // Trunk
+  ctx.fillStyle = `hsl(${hue+20}, 35%, 25%)`;
+  for (let i = 0; i < 3; i++) {
+    ctx.fillRect(-ps*0.5, i*ps, ps, ps);
+  }
+  // Branches and blossoms
+  const blossomColors = ['#ffb3cc','#ffc8d8','#ff9ab8','#ffd6e4','#f08aaa'];
+  const treeMap = [
+    [0,0,1,1,1,0,0],
+    [0,1,1,1,1,1,0],
+    [1,1,1,1,1,1,1],
+    [0,1,1,1,1,1,0],
+    [0,0,1,1,1,0,0],
+  ];
+  for (let row = 0; row < treeMap.length; row++) {
+    for (let col = 0; col < treeMap[row].length; col++) {
+      if (treeMap[row][col]) {
+        const bx = (col - 3) * ps * 1.2;
+        const by = -(row + 2) * ps * 1.3;
+        const c = blossomColors[(row + col + Math.floor(x)) % blossomColors.length];
+        ctx.fillStyle = c;
+        ctx.fillRect(bx, by, ps, ps);
+        // small blossom center
+        if ((row + col) % 3 === 0) {
+          ctx.fillStyle = 'rgba(255,255,255,0.5)';
+          ctx.fillRect(bx + 1, by + 1, ps*0.5, ps*0.5);
+        }
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function drawForestScene(t) {
+  const scroll = Math.sin(t * 0.0003) * 8;
+  // Far layer trees
+  for (let i = 0; i < 6; i++) {
+    const tx = (i / 5) * W + scroll * 0.3;
+    drawPixelTree(tx, H * 0.72, 1.8, 0.35, 300);
+  }
+  // Mid layer
+  for (let i = 0; i < 5; i++) {
+    const tx = (i / 4) * W + 30 + scroll * 0.6;
+    drawPixelTree(tx, H * 0.78, 2.8, 0.55, 310);
+  }
+  // ── GROUND BASE ──
+  const groundY = H * 0.82;
+  // Deep ground fill
+  const gg = ctx.createLinearGradient(0, groundY, 0, H);
+  gg.addColorStop(0, '#2a0e22');
+  gg.addColorStop(0.4, '#1e0a1a');
+  gg.addColorStop(1, '#130610');
+  ctx.fillStyle = gg;
+  ctx.fillRect(0, groundY, W, H - groundY);
+
+  // Ground surface — soft wavy edge
+  ctx.beginPath();
+  ctx.moveTo(0, groundY + H*0.02);
+  for (let gx = 0; gx <= W; gx += 18) {
+    const wave = Math.sin((gx + t * 0.04) * 0.025) * (H * 0.012)
+               + Math.sin((gx + t * 0.025) * 0.05) * (H * 0.006);
+    ctx.lineTo(gx, groundY + wave);
+  }
+  ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+  const surfG = ctx.createLinearGradient(0, groundY, 0, groundY + H*0.06);
+  surfG.addColorStop(0, '#4a1e3a');
+  surfG.addColorStop(1, '#2a0e22');
+  ctx.fillStyle = surfG;
+  ctx.fill();
+
+  // Grass tufts
+  const tufts = [0.05,0.13,0.21,0.30,0.38,0.47,0.55,0.63,0.71,0.80,0.89,0.96];
+  tufts.forEach((rx, i) => {
+    const tx2 = rx * W + Math.sin(t*0.001 + i) * 3;
+    const ty2 = groundY + Math.sin((rx*W + t*0.04)*0.025) * H*0.012 + Math.sin((rx*W+t*0.025)*0.05)*H*0.006;
+    const h2 = H * (0.022 + (i%3)*0.008);
+    const sway = Math.sin(t * 0.002 + i * 1.3) * 2;
+    ctx.strokeStyle = i % 2 === 0 ? '#6b2a4a' : '#4e1e38';
+    ctx.lineWidth = 2;
+    // three blades per tuft
+    [-4, 0, 4].forEach(off => {
+      ctx.beginPath();
+      ctx.moveTo(tx2 + off, ty2);
+      ctx.quadraticCurveTo(tx2 + off + sway * 0.6, ty2 - h2 * 0.5, tx2 + off + sway, ty2 - h2);
+      ctx.stroke();
+    });
+  });
+
+  // Scattered petals on ground
+  for (let i = 0; i < 12; i++) {
+    const px = ((i * 157 + 80) % W);
+    const py = groundY + H*0.01 + ((i * 43) % (H*0.05));
+    ctx.save();
+    ctx.globalAlpha = 0.35 + (i%3)*0.1;
+    ctx.fillStyle = i%2===0 ? '#ffb3cc' : '#ffd6e4';
+    ctx.translate(px, py);
+    ctx.rotate(i * 0.8 + t * 0.0005);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 4, 2, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Front trees
+  for (let i = 0; i < 4; i++) {
+    const tx = (i / 3) * W + scroll;
+    drawPixelTree(tx, H * 0.88, 4.2, 0.85, 315);
+  }
+
+  // Ground ambient glow (pink from below)
+  const gglow = ctx.createRadialGradient(W/2, H*0.88, 0, W/2, H*0.88, W*0.55);
+  gglow.addColorStop(0, 'rgba(255,100,160,0.10)');
+  gglow.addColorStop(0.5, 'rgba(255,80,140,0.04)');
+  gglow.addColorStop(1, 'rgba(255,80,140,0)');
+  ctx.fillStyle = gglow;
+  ctx.fillRect(0, groundY - H*0.05, W, H*0.25);
+}
+
+// ── PIXEL FERRETS ──
+function drawFerret(ctx, x, y, size, facing, type, bobOff, emotion, t) {
+  // type: 'white' or 'brown'
+  const s = size;
+  const bob = Math.sin(t * 0.005 + bobOff) * (s * 0.04);
+  ctx.save();
+  ctx.translate(x, y + bob);
+  if (facing === 'left') ctx.scale(-1, 1);
+  const ps = s / 16;
+
+  // Body color
+  const bodyColor = type === 'white' ? '#f5e8d0' : '#c4814a';
+  const bellyColor = type === 'white' ? '#fff5e8' : '#e8a870';
+  const darkColor = type === 'white' ? '#d4c0a8' : '#8B4513';
+  const eyeColor = '#1a0a0a';
+  const noseColor = type === 'white' ? '#f0a0b0' : '#c06868';
+
+  // Body
+  ctx.fillStyle = bodyColor;
+  roundRect(ctx, -s*0.35, -s*0.3, s*0.7, s*0.5, s*0.12);
+  ctx.fill();
+
+  // Belly
+  ctx.fillStyle = bellyColor;
+  ctx.globalAlpha *= 0.8;
+  roundRect(ctx, -s*0.2, -s*0.1, s*0.4, s*0.25, s*0.08);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // Head
+  ctx.fillStyle = bodyColor;
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.beginPath();
+  ctx.arc(s*0.15, -s*0.35, s*0.22, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  // Ear left
+  ctx.fillStyle = darkColor;
+  ctx.beginPath();
+  ctx.arc(s*0.02, -s*0.52, s*0.07, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = noseColor;
+  ctx.beginPath();
+  ctx.arc(s*0.02, -s*0.52, s*0.04, 0, Math.PI*2);
+  ctx.fill();
+
+  // Ear right
+  ctx.fillStyle = darkColor;
+  ctx.beginPath();
+  ctx.arc(s*0.28, -s*0.52, s*0.07, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = noseColor;
+  ctx.beginPath();
+  ctx.arc(s*0.28, -s*0.52, s*0.04, 0, Math.PI*2);
+  ctx.fill();
+
+  // Eye mask (dark patch)
+  ctx.fillStyle = darkColor;
+  ctx.beginPath();
+  ctx.arc(s*0.07, -s*0.37, s*0.1, 0, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(s*0.24, -s*0.37, s*0.1, 0, Math.PI*2);
+  ctx.fill();
+
+  // Eyes
+  if (emotion === 'happy' || emotion === 'blush') {
+    // happy squint
+    ctx.fillStyle = eyeColor;
+    ctx.beginPath();
+    ctx.arc(s*0.07, -s*0.38, s*0.035, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(s*0.24, -s*0.38, s*0.035, 0, Math.PI*2);
+    ctx.fill();
+    // eye shine
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.arc(s*0.08, -s*0.39, s*0.012, 0, Math.PI*2);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = eyeColor;
+    ctx.beginPath();
+    ctx.arc(s*0.07, -s*0.36, s*0.04, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(s*0.24, -s*0.36, s*0.04, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.arc(s*0.075, -s*0.365, s*0.014, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  // Nose
+  ctx.fillStyle = noseColor;
+  ctx.beginPath();
+  ctx.arc(s*0.16, -s*0.30, s*0.03, 0, Math.PI*2);
+  ctx.fill();
+
+  // Blush
+  if (emotion === 'blush') {
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = '#ff9ab8';
+    ctx.beginPath();
+    ctx.arc(s*0.04, -s*0.32, s*0.07, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(s*0.28, -s*0.32, s*0.07, 0, Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // Bow (for brown ferret)
+  if (type === 'brown') {
+    ctx.fillStyle = '#ff6b9d';
+    ctx.save();
+    ctx.translate(s*0.28, -s*0.56);
+    // bow shape
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-s*0.12, -s*0.1, -s*0.18, s*0.05, 0, 0);
+    ctx.bezierCurveTo(s*0.18, s*0.05, s*0.12, -s*0.1, 0, 0);
+    ctx.fillStyle = '#ff4d88';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-s*0.12, s*0.1, -s*0.18, -s*0.05, 0, 0);
+    ctx.bezierCurveTo(s*0.18, -s*0.05, s*0.12, s*0.1, 0, 0);
+    ctx.fillStyle = '#ff6b9d';
+    ctx.fill();
+    ctx.fillStyle = '#ff2266';
+    ctx.beginPath();
+    ctx.arc(0, 0, s*0.04, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Tail
+  ctx.fillStyle = darkColor;
+  ctx.beginPath();
+  ctx.ellipse(-s*0.38, s*0.05, s*0.08, s*0.22, -0.3, 0, Math.PI*2);
+  ctx.fill();
+
+  // Legs
+  ctx.fillStyle = bodyColor;
+  ctx.beginPath();
+  ctx.ellipse(-s*0.15, s*0.22, s*0.06, s*0.12, 0.1, 0, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(s*0.15, s*0.22, s*0.06, s*0.12, -0.1, 0, Math.PI*2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+// Pixel flower bouquet
+function drawFlowers(ctx, x, y, size, t) {
+  const s = size;
+  const bob = Math.sin(t * 0.004) * 3;
+  ctx.save();
+  ctx.translate(x, y + bob);
+  // Stem
+  ctx.strokeStyle = '#5a8a3a';
+  ctx.lineWidth = s * 0.06;
+  ctx.beginPath();
+  ctx.moveTo(0, s*0.3);
+  ctx.bezierCurveTo(-s*0.1, 0, s*0.1, -s*0.2, 0, -s*0.3);
+  ctx.stroke();
+  // Flowers
+  const fColors = ['#ffb3cc','#ff80a8','#ffd6e4','#ff99c0','#ffffff'];
+  for (let i = 0; i < 4; i++) {
+    const fx = Math.cos(i * Math.PI/2 + t*0.002) * s*0.18;
+    const fy = -s*0.25 + Math.sin(i * Math.PI/2) * s*0.12;
+    ctx.fillStyle = fColors[i % fColors.length];
+    for (let p = 0; p < 5; p++) {
+      const px = fx + Math.cos(p/5*Math.PI*2) * s*0.1;
+      const py = fy + Math.sin(p/5*Math.PI*2) * s*0.1;
+      ctx.beginPath();
+      ctx.arc(px, py, s*0.08, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#ffe066';
+    ctx.beginPath();
+    ctx.arc(fx, fy, s*0.05, 0, Math.PI*2);
+    ctx.fill();
+  }
+  // floating petals
+  for (let i = 0; i < 4; i++) {
+    const angle = t*0.003 + i * Math.PI/2;
+    const px = Math.cos(angle) * s*0.35;
+    const py = -s*0.1 + Math.sin(angle*0.7) * s*0.25;
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = '#ffb3cc';
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, s*0.06, s*0.03, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+}
+
+// Pixel chocolates
+function drawChocolates(ctx, x, y, size, t) {
+  const s = size;
+  const bob = Math.sin(t * 0.004 + 1) * 2;
+  ctx.save();
+  ctx.translate(x, y + bob);
+  // Box
+  ctx.fillStyle = '#8B3a3a';
+  roundRect(ctx, -s*0.4, -s*0.2, s*0.8, s*0.45, s*0.06);
+  ctx.fill();
+  ctx.fillStyle = '#a04040';
+  roundRect(ctx, -s*0.4, -s*0.2, s*0.8, s*0.15, s*0.06);
+  ctx.fill();
+  // Chocolates inside
+  const chocColors = ['#5c3317','#7a4520','#4a2810','#6d3b18'];
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < 3; col++) {
+      const cx = -s*0.28 + col * s*0.24;
+      const cy = -s*0.05 + row * s*0.12;
+      ctx.fillStyle = chocColors[(row*3+col) % chocColors.length];
+      roundRect(ctx, cx-s*0.08, cy-s*0.04, s*0.16, s*0.09, s*0.025);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.15)';
+      roundRect(ctx, cx-s*0.07, cy-s*0.035, s*0.07, s*0.03, s*0.01);
+      ctx.fill();
+    }
+  }
+  // Pink ribbon
+  ctx.strokeStyle = '#ff6b9d';
+  ctx.lineWidth = s*0.04;
+  ctx.beginPath();
+  ctx.moveTo(-s*0.4, -s*0.025);
+  ctx.lineTo(s*0.4, -s*0.025);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, -s*0.2);
+  ctx.lineTo(0, s*0.25);
+  ctx.stroke();
+  // Bow
+  ctx.fillStyle = '#ff4488';
+  ctx.beginPath();
+  ctx.moveTo(0,-s*0.025);
+  ctx.bezierCurveTo(-s*0.15,-s*0.18,-s*0.2,-s*0.1,0,-s*0.025);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0,-s*0.025);
+  ctx.bezierCurveTo(s*0.15,-s*0.18,s*0.2,-s*0.1,0,-s*0.025);
+  ctx.fill();
+  ctx.restore();
+}
+
+// ── ROOM SCENE ──
+function drawRoomScene(t) {
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#120810');
+  bg.addColorStop(1, '#261220');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Window with moon view
+  const wx = W * 0.7, wy = H * 0.1, ww = W*0.22, wh = H*0.28;
+  ctx.fillStyle = '#1a1030';
+  roundRect(ctx, wx, wy, ww, wh, 8);
+  ctx.fill();
+  // Night sky in window
+  ctx.save();
+  ctx.beginPath();
+  roundRect(ctx, wx+4, wy+4, ww-8, wh-8, 5);
+  ctx.clip();
+  ctx.fillStyle = '#0d0820';
+  ctx.fillRect(wx+4, wy+4, ww-8, wh-8);
+  // small moon
+  ctx.fillStyle = '#fff5d6';
+  ctx.beginPath();
+  ctx.arc(wx+ww*0.7, wy+wh*0.25, ww*0.12, 0, Math.PI*2);
+  ctx.fill();
+  // stars in window
+  for (let i = 0; i < 8; i++) {
+    const sx = wx + (i * 37.3) % (ww-8) + 4;
+    const sy = wy + (i * 23.7) % (wh-8) + 4;
+    const tw = Math.sin(t*0.003 + i) * 0.4 + 0.6;
+    ctx.globalAlpha = tw * 0.8;
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 0.8, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  // Window frame
+  ctx.strokeStyle = '#6b3040';
+  ctx.lineWidth = 4;
+  roundRect(ctx, wx, wy, ww, wh, 8);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(wx+ww/2, wy); ctx.lineTo(wx+ww/2, wy+wh);
+  ctx.moveTo(wx, wy+wh/2); ctx.lineTo(wx+ww, wy+wh/2);
+  ctx.stroke();
+
+  // Warm lamp glow
+  const lampX = W*0.75, lampY = H*0.48;
+  const lg = ctx.createRadialGradient(lampX, lampY, 0, lampX, lampY, H*0.35);
+  lg.addColorStop(0, 'rgba(255,180,80,0.25)');
+  lg.addColorStop(0.5, 'rgba(255,140,60,0.08)');
+  lg.addColorStop(1, 'rgba(255,100,40,0)');
+  ctx.fillStyle = lg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Sewing table
+  const tX = W*0.55, tY = H*0.62, tW = W*0.38, tH = H*0.12;
+  ctx.fillStyle = '#5c2d1e';
+  roundRect(ctx, tX, tY, tW, tH, 6);
+  ctx.fill();
+  ctx.fillStyle = '#7a3d2a';
+  roundRect(ctx, tX, tY, tW, tH*0.3, 6);
+  ctx.fill();
+
+  // Sewing machine (pixel art style)
+  const mX = W*0.58, mY = H*0.5;
+  const ms = H*0.14;
+  ctx.fillStyle = '#f0d8c8';
+  roundRect(ctx, mX, mY, ms*0.9, ms*0.7, ms*0.06);
+  ctx.fill();
+  ctx.fillStyle = '#c8a890';
+  roundRect(ctx, mX+ms*0.1, mY+ms*0.1, ms*0.5, ms*0.4, ms*0.04);
+  ctx.fill();
+  ctx.fillStyle = '#e8b090';
+  ctx.beginPath();
+  ctx.arc(mX+ms*0.45, mY+ms*0.2, ms*0.1, 0, Math.PI*2);
+  ctx.fill();
+  // needle
+  ctx.strokeStyle = '#666';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(mX+ms*0.55, mY+ms*0.35);
+  ctx.lineTo(mX+ms*0.55, mY+ms*0.65);
+  ctx.stroke();
+
+  // Dress mannequin
+  const dX = W*0.15, dY = H*0.25;
+  const ds = H*0.38;
+  // Stand
+  ctx.fillStyle = '#5c2d1e';
+  ctx.fillRect(dX+ds*0.22, dY+ds*0.9, ds*0.06, ds*0.1);
+  ctx.fillRect(dX+ds*0.1, dY+ds*0.98, ds*0.3, ds*0.025);
+  // Torso
+  ctx.fillStyle = '#e8d4c8';
+  ctx.beginPath();
+  ctx.ellipse(dX+ds*0.25, dY+ds*0.3, ds*0.12, ds*0.2, 0, 0, Math.PI*2);
+  ctx.fill();
+  // Dress
+  const dg = ctx.createLinearGradient(dX, dY+ds*0.15, dX+ds*0.5, dY+ds*0.9);
+  dg.addColorStop(0, '#ffb3cc');
+  dg.addColorStop(0.4, '#ff80a8');
+  dg.addColorStop(1, '#e85888');
+  ctx.fillStyle = dg;
+  ctx.beginPath();
+  ctx.moveTo(dX+ds*0.13, dY+ds*0.15);
+  ctx.bezierCurveTo(dX-ds*0.05, dY+ds*0.6, dX-ds*0.1, dY+ds*0.85, dX+ds*0.25, dY+ds*0.92);
+  ctx.bezierCurveTo(dX+ds*0.6, dY+ds*0.85, dX+ds*0.55, dY+ds*0.6, dX+ds*0.37, dY+ds*0.15);
+  ctx.closePath();
+  ctx.fill();
+  // Dress shimmer
+  ctx.globalAlpha = 0.3 + Math.sin(t*0.002)*0.1;
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.beginPath();
+  ctx.moveTo(dX+ds*0.15, dY+ds*0.2);
+  ctx.bezierCurveTo(dX+ds*0.05, dY+ds*0.5, dX+ds*0.08, dY+ds*0.7, dX+ds*0.18, dY+ds*0.85);
+  ctx.bezierCurveTo(dX+ds*0.12, dY+ds*0.7, dX+ds*0.1, dY+ds*0.5, dX+ds*0.2, dY+ds*0.25);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // Fabric bolts
+  const fabrics = [
+    {x:W*0.05, y:H*0.7, c:'#ffccdd'},
+    {x:W*0.08, y:H*0.68, c:'#ffeedd'},
+    {x:W*0.03, y:H*0.72, c:'#ddeeff'},
+  ];
+  fabrics.forEach(f => {
+    ctx.fillStyle = f.c;
+    ctx.beginPath();
+    ctx.ellipse(f.x, f.y, W*0.04, H*0.06, 0.3, 0, Math.PI*2);
+    ctx.fill();
+  });
+
+  // Floor
+  const floorG = ctx.createLinearGradient(0, H*0.85, 0, H);
+  floorG.addColorStop(0, '#2a1020');
+  floorG.addColorStop(1, '#1a0818');
+  ctx.fillStyle = floorG;
+  ctx.fillRect(0, H*0.85, W, H*0.15);
+}
+
+// ═══════════════════════════════════════════
+//  SCENE LOGIC
+// ═══════════════════════════════════════════
+
+let ferretWhiteX, ferretBrownX;
+let ferretPhase = 0; // 0=entering 1=offering 2=reacting 3=leaving
+let ferretTimer = 0;
+let itemType = 'flowers'; // 'flowers' or 'chocolates'
+
+function initScene2() {
+  ferretWhiteX = -W * 0.2;
+  ferretBrownX = W * 0.62;
+  ferretPhase = 0;
+  ferretTimer = 0;
+  itemType = 'flowers';
+  dialogStep = 0;
+  showDialog(false);
+  // Ocultar typewriter si aún está visible
+  twOverlay.classList.remove('visible');
+  twText.textContent = '';
+  typewriterIdx = typewriterLines.length; // marcar como terminado
+}
+
+function initScene3() {
+  ferretWhiteX = -W * 0.2;
+  ferretPhase = 0;
+  ferretTimer = 0;
+  itemType = 'chocolates';
+  dialogStep = 0;
+  showDialog(false);
+}
+
+const dialogEl = document.getElementById('dialog-box');
+const dialogTextEl = document.getElementById('dialog-text');
+const dialogNameEl = document.getElementById('dialog-name');
+const clickHint = document.getElementById('click-hint');
+
+function showDialog(show, name, text) {
+  if (show) {
+    dialogNameEl.textContent = name || '✿ huroncito blanco Nott';
+    dialogTextEl.textContent = text || '';
+    dialogEl.classList.add('visible');
+    clickReady = true;
+    clickHint.classList.add('visible');
+  } else {
+    dialogEl.classList.remove('visible');
+    clickHint.classList.remove('visible');
+    clickReady = false;
+  }
+}
+
+// ── TYPEWRITER ──
+const twOverlay = document.getElementById('typewriter-overlay');
+const twText = document.getElementById('typewriter-text');
+
+function startTypewriter(lines, onDone) {
+  typewriterLines = lines;
+  typewriterIdx = 0;
+  typewriterChar = 0;
+  typewriterTimer = 0;
+  typewriterDone = false;
+  twFadeOut = 0;
+  twOverlay.classList.add('visible');
+  twText.textContent = '';
+  _twDone = onDone;
+}
+let _twDone = null;
+
+function updateTypewriter(dt) {
+  if (typewriterIdx >= typewriterLines.length) return;
+  typewriterTimer += dt;
+  if (typewriterTimer > 45) {
+    typewriterTimer = 0;
+    const line = typewriterLines[typewriterIdx];
+    if (typewriterChar < line.length) {
+      twText.textContent += line[typewriterChar];
+      typewriterChar++;
+    } else {
+      // line done, wait then show next
+      typewriterTimer = -1200;
+      typewriterIdx++;
+      typewriterChar = 0;
+      if (typewriterIdx < typewriterLines.length) {
+        twText.textContent += '\n';
+      } else {
+        // all done
+        setTimeout(() => {
+          twOverlay.style.transition = 'opacity 1.5s ease';
+          twOverlay.style.opacity = '0';
+          setTimeout(() => {
+            twOverlay.classList.remove('visible');
+            twOverlay.style.opacity = '';
+            twOverlay.style.transition = '';
+            if (_twDone) _twDone();
+          }, 1600);
+        }, 2000);
+      }
+    }
+  }
+}
+
+// ── FLASH TRANSITION ──
+const flashEl = document.getElementById('flash');
+function doFlash(cb) {
+  flashEl.style.transition = 'opacity 0.5s ease';
+  flashEl.style.opacity = '1';
+  setTimeout(() => {
+    flashEl.style.transition = 'opacity 1.2s ease';
+    flashEl.style.opacity = '0';
+    if (cb) cb();
+  }, 600);
+}
+
+// ═══════════════════════════════════════════
+//  MAIN LOOP
+// ═══════════════════════════════════════════
+let lastTime = performance.now();
+
+function loop(now) {
+  const dt = now - lastTime;
+  lastTime = now;
+  globalTime = now;
+  sceneTime += dt;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Update particles
+  petals.forEach(p => p.update());
+  fireflies.forEach(f => f.update());
+  hearts = hearts.filter(h => h.life > 0);
+  hearts.forEach(h => h.update());
+
+  // Fade in at start
+  if (scene === 0 && sceneTime > 800) {
+    scene = 1;
+    sceneTime = 0;
+    fadeIn = 0;
+    startTypewriter(
+      ['Hey… hola de vuelta.', 'Quería probar algo…', 'Y qué mejor que haciéndote cositas a ti.'],
+      () => {
+        clickHint.classList.add('visible');
+        clickReady = true;
+      }
+    );
+  }
+
+  // ── DRAW SCENE ──
+  if (scene === 1 || scene === 2) {
+    drawSky(now);
+    drawStars(now);
+    drawMoon(now);
+    drawForestScene(now);
+    fireflies.forEach(f => f.draw(ctx));
+    petals.forEach(p => p.draw(ctx));
+  } else if (scene === 3) {
+    drawRoomScene(now);
+    petals.forEach(p => { if (Math.random() < 0.1) return; p.draw(ctx); });
+    fireflies.forEach(f => f.draw(ctx));
+  } else if (scene === 4) {
+    drawSky(now);
+    drawStars(now);
+    drawMoon(now);
+    drawForestScene(now);
+    fireflies.forEach(f => f.draw(ctx));
+    petals.forEach(p => p.draw(ctx));
+  }
+
+  // ── SCENE 2: FERRETS ──
+  if (scene === 2) {
+    ferretTimer += dt;
+    const centerX = W * 0.55;
+    const fY = H * 0.72;
+    const ferretSize = Math.min(W, H) * 0.14;
+
+    // Animate white ferret walking in
+    if (ferretPhase === 0) {
+      ferretWhiteX += dt * 0.08;
+      if (ferretWhiteX >= W * 0.32) {
+        ferretWhiteX = W * 0.32;
+        ferretPhase = 1;
+        ferretTimer = 0;
+        showDialog(true, '✿ huroncito blanco Nott', 'Para ti…\nhe escuchado que te gustan mucho 🌸');
+      }
+    }
+
+    // Brown ferret standing
+    drawFerret(ctx, ferretBrownX, fY, ferretSize, 'left', 'brown', 1.5,
+      ferretPhase >= 2 ? 'blush' : 'normal', now);
+
+    // White ferret
+    const wFacing = ferretWhiteX < ferretBrownX ? 'right' : 'left';
+    drawFerret(ctx, ferretWhiteX, fY, ferretSize, wFacing, 'white', 0, 'happy', now);
+
+    // Item
+    const itemX = ferretWhiteX + ferretSize * 0.4;
+    if (itemType === 'flowers' && ferretPhase < 3) {
+      drawFlowers(ctx, itemX, fY - ferretSize * 0.2, ferretSize * 0.55, now);
+    }
+
+    // Hearts
+    if (ferretPhase === 2) {
+      if (Math.random() < 0.08) {
+        hearts.push(new Heart(ferretBrownX + (Math.random()-0.5)*40, fY - ferretSize*0.4));
+      }
+    }
+    hearts.forEach(h => h.draw(ctx));
+
+    // Phase 2: react then leave
+    if (ferretPhase === 1) { /* wait for click */ }
+    if (ferretPhase === 2) {
+      ferretTimer += dt;
+      if (ferretTimer > 2500) {
+        ferretPhase = 3;
+        ferretTimer = 0;
+        showDialog(false);
+      }
+    }
+    if (ferretPhase === 3) {
+      ferretWhiteX -= dt * 0.1;
+      if (ferretWhiteX < -W * 0.3) {
+        // transition to scene 3
+        doFlash(() => {
+          scene = 3;
+          sceneTime = 0;
+          initScene3();
+        });
+        ferretPhase = 99;
+      }
+    }
+  }
+
+  // ── SCENE 3: ROOM ──
+  if (scene === 3) {
+    const fY = H * 0.74;
+    const ferretSize = Math.min(W, H) * 0.13;
+    ferretTimer += dt;
+
+    // Phase 0: white walks in
+    if (ferretPhase === 0) {
+      ferretWhiteX += dt * 0.07;
+      if (ferretWhiteX >= W * 0.42) {
+        ferretWhiteX = W * 0.42;
+        ferretPhase = 1;
+        ferretTimer = 0;
+        showDialog(true, '🎀 huroncita Vaal', 'Tengo mucho sueño… creo que me voy a matar');
+      }
+    }
+
+    // Phase 1: wait for click (Nott dialog)
+    // Phase 2: Vaal reacts — "me voy a matar" + hearts
+    if (ferretPhase === 2) {
+      if (Math.random() < 0.1) {
+        hearts.push(new Heart(ferretBrownX + (Math.random()-0.5)*50, fY - ferretSize*0.5));
+      }
+      if (ferretTimer > 2200) {
+        ferretPhase = 3;
+        ferretTimer = 0;
+        showDialog(false);
+      }
+    }
+
+    // Phase 3: Nott walks closer for nose kiss
+    if (ferretPhase === 3) {
+      const kissTarget = ferretBrownX - ferretSize * 0.55;
+      if (ferretWhiteX < kissTarget) {
+        ferretWhiteX += dt * 0.06;
+      } else {
+        ferretWhiteX = kissTarget;
+        ferretPhase = 4;
+        ferretTimer = 0;
+      }
+    }
+
+    // Phase 4: nose kiss moment — extra hearts + glow
+    if (ferretPhase === 4) {
+      if (Math.random() < 0.18) {
+        const midX = (ferretWhiteX + ferretBrownX) / 2;
+        hearts.push(new Heart(midX, fY - ferretSize * 0.6));
+      }
+      if (ferretTimer > 2000) {
+        ferretPhase = 5;
+        ferretTimer = 0;
+        doFlash(() => {
+          scene = 4;
+          sceneTime = 0;
+          showFinalScene();
+        });
+        ferretPhase = 99;
+      }
+    }
+
+    ferretBrownX = W * 0.62;
+    drawFerret(ctx, ferretBrownX, fY, ferretSize, 'left', 'brown', 1.5,
+      ferretPhase >= 2 ? 'blush' : 'normal', now);
+    drawFerret(ctx, ferretWhiteX, fY, ferretSize, 'right', 'white', 0, 'happy', now);
+
+    if (ferretPhase < 3) {
+      drawChocolates(ctx, ferretWhiteX + ferretSize * 0.45, fY - ferretSize * 0.15, ferretSize * 0.55, now);
+    }
+
+    // Nose-kiss glow effect in phase 4
+    if (ferretPhase === 4) {
+      const midX = (ferretWhiteX + ferretBrownX) / 2;
+      const kissGlow = ctx.createRadialGradient(midX, fY - ferretSize*0.3, 0, midX, fY - ferretSize*0.3, ferretSize*0.8);
+      kissGlow.addColorStop(0, 'rgba(255,180,210,0.35)');
+      kissGlow.addColorStop(1, 'rgba(255,180,210,0)');
+      ctx.fillStyle = kissGlow;
+      ctx.fillRect(midX - ferretSize, fY - ferretSize, ferretSize*2, ferretSize*1.2);
+    }
+
+    hearts.forEach(h => h.draw(ctx));
+  }
+
+  // ── TYPEWRITER update ──
+  updateTypewriter(dt);
+
+  // ── FADE IN vignette ──
+  const vig = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*0.2, W/2, H/2, Math.min(W,H)*0.75);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(8,2,12,0.55)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
+
+  // Intro black fade
+  if (scene === 1 && sceneTime < 2000) {
+    ctx.globalAlpha = Math.max(0, 1 - sceneTime / 1800);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+  }
+
+  requestAnimationFrame(loop);
+}
+
+function showFinalScene() {
+  clickHint.classList.remove('visible');
+  const msg = `Holiii, mi niña hermosa… 🌸
+
+¿Sabes algo?
+
+Te amoo demasiado… muchísimo.
+Y sinceramente eres de las cosas más bonitas y más importantes que me han pasado en la vida.
+
+Te has vuelto mi pilar, mi lugar seguro… mi todo. ✨
+
+Estoy demasiado orgulloso de ti, mi hermosa diseñadora.
+Orgulloso de todo lo que haces, de cómo te esfuerzas cada día, de cómo sigues adelante incluso cuando las cosas son difíciles.
+
+Y aunque a veces el mundo no vea todo lo increíble que eres…
+para mí siempre vas a ser la mejor.
+La más talentosa.
+La más perfecta.
+Y la mujer más hermosa que pueda existir. 💗
+
+Jajaja… incluso aunque hayas querido hacer "vayar nana" a este pobre hombrecito. 🦦✨
+
+Pero aun así…
+te amo con todo mi ser.
+
+Muchísimo.
+
+Y oye… quiero que nunca olvides algo:
+
+Siempre voy a estar para ti.
+Sin importar la circunstancia.
+Estemos cerca o lejos, juntos o no… ahí estaré para ti, mi niña.
+
+Porque contigo aprendí que amar también significa cuidar, apoyar y quedarse. 🌸
+
+Y si algún día me toca pelear contra el mundo entero por ti…
+o darte el mundo entero a ti…
+
+Lo haría feliz. Jijiji 💕
+
+Te amo demasiado, mi huroncita hermosa.
+Eres mi vida, mi universo y mi lugar favorito.
+
+Mi estrellita quemadita… ✨🩷
+
+Te adorooooooo muchísimo :3`;
+
+  document.getElementById('love-message-display').textContent = msg;
+  document.getElementById('final-scene').classList.add('visible');
+}
+
+// ── CLICK HANDLER ──
+function handleClick() {
+  if (!clickReady) return;
+
+  if (scene === 1 && typewriterIdx >= typewriterLines.length) {
+    // Start scene 2
+    clickHint.classList.remove('visible');
+    clickReady = false;
+    doFlash(() => {
+      scene = 2;
+      sceneTime = 0;
+      initScene2();
+    });
+    return;
+  }
+
+  if (scene === 2 && ferretPhase === 1) {
+    ferretPhase = 2;
+    ferretTimer = 0;
+    showDialog(false);
+    return;
+  }
+
+  if (scene === 3 && ferretPhase === 1) {
+    // Nott gives chocolates → Vaal reacts
+    showDialog(true, '✿ huroncito blanco Nott', 'Para ti,\nmi hermosa diseñadora 🍫');
+    ferretPhase = 2;
+    ferretTimer = 0;
+    clickReady = false;
+    clickHint.classList.remove('visible');
+    return;
+  }
+}
+
+document.addEventListener('click', handleClick);
+document.addEventListener('touchend', (e) => { e.preventDefault(); handleClick(); }, {passive:false});
+
+window.replayExp = function() {
+  document.getElementById('final-scene').classList.remove('visible');
+  doFlash(() => {
+    scene = 1;
+    sceneTime = 0;
+    hearts = [];
+    startTypewriter(
+      ['Hey… hola de vuelta.', 'Quería probar algo…', 'Y qué mejor que haciéndote cositas a ti.'],
+      () => {
+        clickHint.classList.add('visible');
+        clickReady = true;
+      }
+    );
+  });
+};
+
+// ── START ──
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
